@@ -1,0 +1,42 @@
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+*.manifest
+*.spec
+
+# --- Virtual environments -----------------------------------------------
+venv/
+.venv/
+env/
+.env
+
+# --- Editors & IDEs -----------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Molecule Viewer --------------------------------------------------
+# User preferences file (auto-generated at runtime, not code)
+.molecule_viewer_prefs.json
+molecule_viewer_prefs.json
+
+# --- Build artefacts (Nuitka / PyInstaller) ---------------------------
+*.dist/
+*.build/
+*.onefile-build/
+
+# --- Test / scratch files ---------------------------------------------
+scratch/
+tmp/
+*.log

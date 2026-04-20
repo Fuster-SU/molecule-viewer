@@ -1,0 +1,33 @@
+# This CITATION.cff file was generated for Molecule Viewer.
+# GitHub, Zenodo and other services use it to generate a proper citation.
+# Schema reference: https://citation-file-format.github.io/
+
+cff-version: 1.2.0
+message: "If you use Molecule Viewer in academic work, please cite it as below."
+title: "Molecule Viewer"
+abstract: >-
+  A lightweight, cross-platform molecular visualiser for quantum-chemistry
+  results, with a focus on molecular orbital (MO) isosurfaces, 2D iso-contours,
+  and Jmol-style measurements. Written in Python 3 with PyQt6 and PyOpenGL.
+type: software
+version: "1.0"
+date-released: "2026-04-20"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/Fuster-SU/molecule-viewer"
+url: "http://www.lct.jussieu.fr/pagesperso/fuster"
+authors:
+  - family-names: "Fuster"
+    given-names: "Franck"
+    email: "franck.fuster@sorbonne-universite.fr"
+    affiliation: >-
+      Laboratory of Theoretical Chemistry (LCT),
+      Sorbonne Université / CNRS UMR 7616, France
+    # If you have an ORCID iD, uncomment and fill it in:
+    # orcid: "https://orcid.org/0000-0002-6858-1396"
+keywords:
+  - molecular-visualisation
+  - quantum-chemistry
+  - molecular-orbitals
+  - isosurfaces
+  - PyQt6
+  - OpenGL
