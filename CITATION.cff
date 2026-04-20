@@ -24,6 +24,10 @@ authors:
       Sorbonne Université / CNRS UMR 7616, France
     # If you have an ORCID iD, uncomment and fill it in:
     # orcid: "https://orcid.org/0000-0002-6858-1396"
+   identifiers:
+     - type: doi
+       value: "10.5281/zenodo.19664590"
+       description: "Zenodo archive of the source code"
 keywords:
   - molecular-visualisation
   - quantum-chemistry
