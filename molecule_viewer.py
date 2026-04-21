@@ -12091,6 +12091,20 @@ class App(QMainWindow):
         self._gl._timer.stop()
         self._fps_timer.stop()
         self._save_prefs()
+        # Fermer le pool d'évaluation d'OM AVANT la destruction de QApplication.
+        # Laisser le shutdown à l'atexit hook de ThreadPoolExecutor le fait trop
+        # tard : les workers meurent après que Qt a libéré son TLS, d'où les
+        # warnings « QThreadStorage: entry X destroyed before end of thread ».
+        global _MO_EVAL_POOL
+        if _MO_EVAL_POOL is not None:
+            try:
+                _MO_EVAL_POOL.shutdown(wait=True, cancel_futures=True)
+            except TypeError:
+                # Python < 3.9 : pas de cancel_futures
+                _MO_EVAL_POOL.shutdown(wait=True)
+            except Exception:
+                pass
+            _MO_EVAL_POOL = None
         super().closeEvent(e)
 
 
@@ -12112,6 +12126,24 @@ if __name__ == '__main__':
         # Sans ça, l'attribut est ignoré silencieusement.
         from PyQt6.QtCore import QCoreApplication
         QCoreApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+
+        # Filtre cosmétique des warnings Qt « QThreadStorage: entry X
+        # destroyed before end of thread » émis à la destruction par des
+        # threads tiers (OpenBLAS, Qt interne, driver GL) qui survivent à
+        # QApplication. Les autres messages Qt passent normalement.
+        try:
+            from PyQt6.QtCore import qInstallMessageHandler
+            def _qt_msg_filter(msg_type, ctx, msg):
+                if msg and 'QThreadStorage' in msg and 'destroyed before end of thread' in msg:
+                    return
+                try:
+                    sys.stderr.write(str(msg) + '\n')
+                except Exception:
+                    pass
+            qInstallMessageHandler(_qt_msg_filter)
+        except Exception:
+            pass
+
         app = QApplication(sys.argv)
 
     app.setApplicationName(APP_TITLE)
@@ -12137,4 +12169,20 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):
         QTimer.singleShot(300, lambda: win._load_path(sys.argv[1]))
     if _owns_app:
-        sys.exit(app.exec())
+        code = app.exec()
+        # Filet de sécurité : si closeEvent n'a pas tourné (sortie brutale,
+        # exception, Ctrl-C…), on ferme le pool avant que l'interpréteur ne
+        # détruise Qt, sinon warnings « QThreadStorage: entry X destroyed
+        # before end of thread ».
+        if _MO_EVAL_POOL is not None:
+            try:
+                _MO_EVAL_POOL.shutdown(wait=True)
+            except Exception:
+                pass
+        # os._exit plutôt que sys.exit : bypass la finalisation Python et
+        # les destructeurs Qt. Tout l'état important est déjà sauvé dans
+        # closeEvent (prefs + shutdown pool). Résout les warnings
+        # « QThreadStorage: entry X destroyed before end of thread » à la
+        # source en ne déclenchant tout simplement pas le code qui les
+        # produit. Exit code propre (0 si app.exec() a retourné 0).
+        os._exit(code)
